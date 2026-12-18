@@ -108,6 +108,9 @@ impl TamaEngine {
 
             let copy_len = MEM_BUFFER_SIZE.min(snap.memory.len());
             std::ptr::copy_nonoverlapping(snap.memory.as_ptr(), state.memory, copy_len);
+
+            // Re-apply memory-mapped hardware state (LCD, buzzer, CPU clock) from the restored memory
+            ffi::cpu_refresh_hw();
         }
     }
 

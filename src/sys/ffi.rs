@@ -111,6 +111,7 @@ unsafe extern "C" {
     pub fn tamalib_set_exec_mode(mode: ExecMode);
     pub fn tamalib_step();
     pub fn cpu_get_state() -> *const State;
+    pub fn cpu_refresh_hw();
     pub fn hw_set_button(btn: Button, state: ButtonState);
     pub fn tamars_register_hal();
 }
