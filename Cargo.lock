@@ -185,6 +185,15 @@ version = "0.1.0"
 dependencies = [
  "cc",
  "crossterm",
+ "vcts-ttylib",
+]
+
+[[package]]
+name = "vcts-ttylib"
+version = "0.1.0"
+source = "git+https://github.com/VectorSophie/vcts-ttylib?rev=777bfa044849b9a4eaa4ae2e2461ab925b648afc#777bfa044849b9a4eaa4ae2e2461ab925b648afc"
+dependencies = [
+ "crossterm",
 ]
 
 [[package]]

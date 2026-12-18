@@ -1,10 +1,10 @@
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
-use crossterm::terminal;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use termatama::state::Snapshot;
 use termatama::sys::Button;
 use termatama::tui::TuiRenderer;
+use vcts_ttylib::session::{SessionOptions, crossterm_backend};
 
 #[derive(Clone)]
 struct Keybind {
@@ -98,11 +98,16 @@ fn main() -> std::io::Result<()> {
         }
     }
 
-    let mut renderer = if config.headless {
-        terminal::enable_raw_mode()?;
-        None
+    // Headless: raw mode only (keys still work), restored when `_raw_mode`
+    // is dropped, also on an early error return.
+    let (mut renderer, _raw_mode) = if config.headless {
+        let raw = SessionOptions {
+            raw_mode: true,
+            ..SessionOptions::none()
+        };
+        (None, Some(crossterm_backend::enter(raw)?))
     } else {
-        Some(TuiRenderer::new()?)
+        (Some(TuiRenderer::new()?), None)
     };
 
     let mut accumulator = Duration::ZERO;
@@ -123,7 +128,15 @@ fn main() -> std::io::Result<()> {
         }
 
         if event::poll(Duration::from_millis(1))? {
-            if let Event::Key(key) = event::read()? {
+            let ev = event::read()?;
+            if let Event::Resize(..) = ev {
+                // The screen may have been cleared or reflowed; unchanged
+                // LCD frames are otherwise not redrawn.
+                if let Some(r) = renderer.as_mut() {
+                    r.invalidate();
+                }
+            }
+            if let Event::Key(key) = ev {
                 let pressed = match key.kind {
                     KeyEventKind::Press | KeyEventKind::Repeat => true,
                     KeyEventKind::Release => false,
@@ -167,10 +180,6 @@ fn main() -> std::io::Result<()> {
         eprintln!("failed to write state to {}: {err}", save_path.display());
     } else {
         println!("Saved state to {}", save_path.display());
-    }
-
-    if renderer.is_none() {
-        let _ = terminal::disable_raw_mode();
     }
 
     Ok(())
