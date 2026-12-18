@@ -7,6 +7,18 @@ use serde::{Deserialize, Serialize};
 pub const MEM_BUFFER_SIZE: usize = 550;
 pub const INT_SLOT_NUM: usize = 6;
 
+/// Error returned when a save file cannot be decoded.
+#[derive(Debug)]
+pub struct SnapshotDecodeError(String);
+
+impl std::fmt::Display for SnapshotDecodeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "invalid save state: {}", self.0)
+    }
+}
+
+impl std::error::Error for SnapshotDecodeError {}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Snapshot {
     pub pc: U13T,
@@ -63,5 +75,18 @@ impl From<SnapshotInterrupt> for Interrupt {
             triggered: i.triggered,
             vector: i.vector,
         }
+    }
+}
+
+impl Snapshot {
+    /// Encodes the snapshot in the `termatama.state` save format.
+    pub fn to_bytes(&self) -> Vec<u8> {
+        bincode::serialize(self).expect("snapshot serialization cannot fail")
+    }
+
+    /// Decodes a `termatama.state` save file, including saves from older
+    /// versions whose memory buffer is shorter than `MEM_BUFFER_SIZE`.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, SnapshotDecodeError> {
+        bincode::deserialize(bytes).map_err(|e| SnapshotDecodeError(e.to_string()))
     }
 }

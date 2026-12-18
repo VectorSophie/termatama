@@ -91,7 +91,7 @@ fn main() -> std::io::Result<()> {
     let save_path = PathBuf::from("termatama.state");
     if save_path.exists() {
         if let Ok(bytes) = std::fs::read(&save_path) {
-            if let Ok(snapshot) = bincode::deserialize::<Snapshot>(&bytes) {
+            if let Ok(snapshot) = Snapshot::from_bytes(&bytes) {
                 engine.load_snapshot(&snapshot);
                 println!("Loaded state from {}", save_path.display());
             }
@@ -163,12 +163,10 @@ fn main() -> std::io::Result<()> {
     }
 
     let snapshot = engine.save_snapshot();
-    if let Ok(bytes) = bincode::serialize(&snapshot) {
-        if let Err(err) = std::fs::write(&save_path, bytes) {
-            eprintln!("failed to write state to {}: {err}", save_path.display());
-        } else {
-            println!("Saved state to {}", save_path.display());
-        }
+    if let Err(err) = std::fs::write(&save_path, snapshot.to_bytes()) {
+        eprintln!("failed to write state to {}: {err}", save_path.display());
+    } else {
+        println!("Saved state to {}", save_path.display());
     }
 
     if renderer.is_none() {
