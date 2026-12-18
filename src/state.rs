@@ -1,7 +1,10 @@
 use super::sys::ffi::{BoolT, Interrupt, U12T, U13T, U32T, U4T, U5T, U8T};
 use serde::{Deserialize, Serialize};
 
-pub const MEM_BUFFER_SIZE: usize = 464;
+/// Size of tamalib's LOW_FOOTPRINT memory buffer with E0C6S48 support enabled
+/// (RAM + display 1/2 + I/O, two nibbles per byte). Must match `MEM_BUFFER_SIZE`
+/// in `vendor/tamalib/cpu.h`; checked at build time in `src/sys/hal_bridge.c`.
+pub const MEM_BUFFER_SIZE: usize = 550;
 pub const INT_SLOT_NUM: usize = 6;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

@@ -4,6 +4,10 @@
 #include "../../vendor/tamalib/hal.h"
 #include "../../vendor/tamalib/tamalib.h"
 
+/* Keep in sync with src/state.rs, which snapshots these buffers */
+_Static_assert(MEM_BUFFER_SIZE == 550, "update MEM_BUFFER_SIZE in src/state.rs");
+_Static_assert(INT_SLOT_NUM == 6, "update INT_SLOT_NUM in src/state.rs");
+
 extern void rs_hal_halt(void);
 extern bool_t rs_hal_is_log_enabled(int level);
 extern void rs_hal_sleep_until(timestamp_t ts);
