@@ -40,3 +40,6 @@ Repo layout
 - `vendor/hal_types.h` shared HAL types
 - `roms/` user-provided ROMs (ignored) with a README placeholder
 - `termatama.state` runtime save (ignored)
+
+License
+- GPL-2.0-or-later (see `LICENSE`), matching the vendored tamalib it links against. tamalib is Copyright (C) 2021 Jean-Christophe Rona.
