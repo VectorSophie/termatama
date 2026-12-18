@@ -21,7 +21,7 @@ struct Config {
 }
 
 fn parse_args() -> Config {
-    let mut rom_path = PathBuf::from("roms\\tama.b");
+    let mut rom_path = std::path::Path::new("roms").join("tama.b");
     let mut keybind = Keybind {
         left: 'z',
         middle: 'x',

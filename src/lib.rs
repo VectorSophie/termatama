@@ -32,11 +32,19 @@ mod tests {
         engine.tick_many(16);
     }
 
+    /// Runs only when a real ROM is available: `TERMATAMA_TEST_ROM=<path>`,
+    /// or `roms/tama.b` in the crate root. ROMs are not distributed.
     #[test]
     fn optional_real_tama_b_smoke() {
-        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let path = root.join("roms\tama.b");
+        let path = std::env::var_os("TERMATAMA_TEST_ROM")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| {
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("roms")
+                    .join("tama.b")
+            });
         if !path.exists() {
+            eprintln!("skipping optional_real_tama_b_smoke: no ROM at {}", path.display());
             return;
         }
 
